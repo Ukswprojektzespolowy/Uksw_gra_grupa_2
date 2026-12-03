@@ -1,0 +1,65 @@
+{
+  "folders": [
+    { "name": "Unity", "path": "./Media Run" },
+    { "name": "MediaPipe Python", "path": "./MediaPipe" }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder:MediaPipe Python}/.venv/Scripts/python.exe"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Setup venv",
+        "type": "process",
+        "command": "py",
+        "args": ["-3.9", "-m", "venv", ".venv"],
+        "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Install deps",
+        "type": "process",
+        "command": "${workspaceFolder:MediaPipe Python}/.venv/Scripts/python.exe",
+        "args": ["-m", "pip", "install", "--upgrade", "pip", "-r", "requirements.txt"],
+        "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PyInstaller",
+        "type": "process",
+        "command": "${workspaceFolder:MediaPipe Python}/.venv/Scripts/python.exe",
+        "args": [
+          "-m", "PyInstaller",
+          "--noconfirm", "--onefile",
+          "--name", "CVModule",
+          "--collect-all", "mediapipe",
+          "--distpath", "${workspaceFolder:Unity}/Assets/MediaPipe",
+          "cv_module.py"
+        ],
+        "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Build CVModule.exe",
+        "dependsOrder": "sequence",
+        "dependsOn": ["Setup venv", "Install deps", "PyInstaller"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Build Unity C#",
+        "type": "process",
+        "command": "dotnet",
+        "args": ["build", "${workspaceFolder:Unity}/Media Run.sln"],
+        "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "Build Unity + CVModule",
+        "dependsOrder": "sequence",
+        "dependsOn": ["Build CVModule.exe", "Build Unity C#"],
+        "group": { "kind": "build", "isDefault": true },
+        "problemMatcher": []
+      }
+    ]
+  }
+}
