@@ -297,6 +297,7 @@ MonoBehaviour:
   mapGenerator: {fileID: 2044557907}
   jumpForce: 7
   groundEpsilon: 0.02
+  jumpCooldown: 0.1
 --- !u!54 &1715985932
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -322,7 +323,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!136 &1715985933
 CapsuleCollider:
@@ -547,6 +548,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
   segmentPrefabs:
   - {fileID: 1882651715147779583, guid: d7699edd8e4765a4ebfe5eb52ac30332, type: 3}
+  - {fileID: 1882651715147779583, guid: 2c6f5dea14404c2429990572669f10f7, type: 3}
   spawnPoint: {x: 0, y: -1.5, z: -72}
   startPlacements:
   - {x: 0, y: -1.5, z: -12}
