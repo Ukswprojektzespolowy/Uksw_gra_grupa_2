@@ -15,3 +15,14 @@ Unity game controlled by body movement, using a MediaPipe Python module.
 3. Work on the project.
 
 The build creates the Python venv, installs dependencies and builds `CVModule.exe` into `Media Run/Assets/MediaPipe`. Close Unity Play mode before building, or the exe will be locked.
+
+## Development
+- It is recommended to open editor via 'Project.code-workspace'. But if only editing Unity scripts is planned it is fine to open different editor via double-clicking a script.
+- To build only the python module click **Ctrl+Shift+P**, select "Tasks: Run Task" and run task "Build VCModule.exe"
+- If executable python is run directly it runs devEnv function instead which should be used to test program without running full unity project.
+- Assets/MediaPipe/config holds configuration of port which will be used. It also uses +1 port for communication Unity->Python
+- Program supports keyboard controls and MediaPipe controls which can be toggled by a toggle on player asset in scene.
+- CVModule takes some times to load after the game starts, but it'll be hidden later by main menu and loading screens.
+- MapGenerator spawns random map segments assigned to it. They can be found under Assets/Prefabs
+- PoseClient handles running CVModule and communicating with it.
+- tag "obstacle" is used to detect collisions with objects.
