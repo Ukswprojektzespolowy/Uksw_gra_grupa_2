@@ -17,6 +17,17 @@
         "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
         "problemMatcher": []
       },
+	{
+  "label": "Docs: C# (Markdown)",
+  "type": "process",
+  "command": "${workspaceFolder:MediaPipe Python}/.venv/Scripts/python.exe",
+  "args": [
+    "${workspaceFolder:MediaPipe Python}/gen_cs_docs.py",
+    "${workspaceFolder:Unity}/Assets"
+  ],
+  "options": { "cwd": "${workspaceFolder:Unity}" },
+  "problemMatcher": []
+},
       {
         "label": "Install deps",
         "type": "process",

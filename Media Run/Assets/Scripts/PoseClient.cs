@@ -8,6 +8,7 @@ using System.Text;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
+/// <summary>Zarządza procesem <c>CVModule.exe</c> oraz dwukierunkową komunikacją UDP na loopbacku.</summary>
 public class PoseClient : MonoBehaviour
 {
     [Header("Fallback Port")]
@@ -28,6 +29,7 @@ public class PoseClient : MonoBehaviour
 
     private bool _isCleanedUp;
 
+/// <summary>Wczytuje konfigurację portów oraz inicjalizuje gniazda UDP do odbioru i wysyłki danych.</summary>
     private void Awake()
     {
         _isCleanedUp = false;
@@ -53,6 +55,7 @@ public class PoseClient : MonoBehaviour
         _pyEndPoint = new IPEndPoint(IPAddress.Loopback, _pyCommandPort);
     }
 
+/// <summary>Uruchamia proces <c>CVModule.exe</c>, przekierowuje logi i wiąże go z Job Object.</summary>
     private void Start()
     {
         string exePath = Path.GetFullPath(Path.Combine(Application.dataPath, "MediaPipe", "CVModule.exe"));
@@ -110,6 +113,7 @@ public class PoseClient : MonoBehaviour
 #endif
     }
 
+/// <summary>Odbiera oczekujące pakiety UDP z pozycjami i aktualizuje <see cref="latestPosition"/>.</summary>
     private void Update()
     {
         while (_receiver != null && _receiver.Available > 0)
@@ -131,6 +135,7 @@ public class PoseClient : MonoBehaviour
         }
     }
 
+/// <summary>Wysyła do modułu CV nazwę pliku zbioru pozycji do załadowania.</summary>
     public void SendPositionFile(string positionFileName)
     {
         if (string.IsNullOrWhiteSpace(positionFileName) || _sender == null)
@@ -140,6 +145,7 @@ public class PoseClient : MonoBehaviour
         _sender.Send(data, data.Length, _pyEndPoint);
     }
 
+/// <summary>Odczytuje numer portu z pliku konfiguracyjnego lub zwraca wartość domyślną.</summary>
     private static int ReadConfigPort(string path, int fallback)
     {
         if (!File.Exists(path))
@@ -162,6 +168,7 @@ public class PoseClient : MonoBehaviour
         return fallback;
     }
 
+/// <summary>Zatrzymuje proces <c>CVModule.exe</c>, zwalnia uchwyt Job Object i zamyka gniazda UDP.</summary>
     private void Cleanup()
     {
         if (_isCleanedUp)
@@ -264,6 +271,7 @@ public class PoseClient : MonoBehaviour
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr hObject);
 
+/// <summary>Przypisuje proces <c>CVModule.exe</c> do obiektu Job Object zamykającego go przy wyjściu.</summary>
     private static IntPtr AttachKillOnCloseJob(Process proc)
     {
         if (proc == null || proc.HasExited)
