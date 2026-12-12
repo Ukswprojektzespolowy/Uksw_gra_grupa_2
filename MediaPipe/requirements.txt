@@ -1,2 +1,3 @@
 pyinstaller
 mediapipe
+opencv-python

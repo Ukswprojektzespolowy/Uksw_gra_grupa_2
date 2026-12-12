@@ -26,3 +26,25 @@ The build creates the Python venv, installs dependencies and builds `CVModule.ex
 - MapGenerator spawns random map segments assigned to it. They can be found under Assets/Prefabs
 - PoseClient handles running CVModule and communicating with it.
 - tag "obstacle" is used to detect collisions with objects.
+
+## Testowanie kamery i ruchow
+
+Z glownego folderu projektu uruchom w PowerShell:
+
+```powershell
+.\MediaPipe\.venv\Scripts\python.exe .\MediaPipe\cv_module.py
+```
+
+Srodek bioder wyznacza pas: lewa 1/3 obrazu to `1`, srodek `2`, prawa `3`.
+Kucniecie zwraca `uchylenie` i ma pierwszenstwo przed pasem.
+Brak sylwetki zwraca `none`. Kalibracja nie jest potrzebna.
+Kamera powinna widziec ramiona, biodra i kolana, zeby wykryc kucniecie.
+Przy niewidocznych kolanach nadal mozna wykrywac pas.
+Czulosc kucniecia ustawia `DUCK_BORDER` w `cv_config.py`.
+Podglad pokazuje wynik; `Q` lub `Esc` zamyka okno.
+
+Unity uruchamia modul z `--run` i odbiera wyniki przez UDP.
+Obecny `PlayerScript` nie wykonuje jeszcze zmiany pasa ani kucania.
+Model `pose_landmarker_full.task` jest dolaczany do EXE podczas budowania.
+
+Testy: `.\MediaPipe\.venv\Scripts\python.exe -m unittest discover -s MediaPipe`.
