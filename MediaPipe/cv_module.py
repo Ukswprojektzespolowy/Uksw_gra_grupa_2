@@ -169,15 +169,26 @@ class CVModule:
 
     def run(self) -> int:
         self.loadPositionLibrary()
+        camera = cv2.VideoCapture(config.CAMERA_INDEX, cv2.CAP_DSHOW)
         try:
+            self.poll_unity_commands()
+            if not camera.isOpened():
+                return
+        
             while True:
-                self.poll_unity_commands()
-                pos_result = self.checkMediaPipePos()
-                self.send_pose_result(pos_result)
+                success, frame = camera.read()
+                if not success:
+                    break
+        
+                if config.MIRROR:
+                    frame = cv2.flip(frame, 1)
+        
+                result = self.checkMediaPipePos(frame)
+        
+                self.send_pose_result(result)
                 time.sleep(resolution)
-        except (KeyboardInterrupt, SystemExit):
-            pass
         finally:
+            camera.release()
             self.close()
 
         return 0

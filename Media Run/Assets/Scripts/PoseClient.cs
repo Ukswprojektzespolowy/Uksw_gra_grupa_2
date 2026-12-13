@@ -10,6 +10,7 @@ using Debug = UnityEngine.Debug;
 
 public class PoseClient : MonoBehaviour
 {
+    public bool logPositions = true;
     [Header("Fallback Port")]
     public int defaultPort = 6769;
 
@@ -117,7 +118,13 @@ public class PoseClient : MonoBehaviour
             try
             {
                 byte[] bytes = _receiver.Receive(ref _remoteAnyEndPoint);
-                latestPosition = Encoding.UTF8.GetString(bytes).Trim();
+                string newPosition = Encoding.UTF8.GetString(bytes).Trim();
+                bool shouldLog = latestPosition == newPosition;
+                latestPosition = newPosition;
+                if (logPositions && shouldLog)
+                {
+                    Debug.Log("New Position: " + latestPosition);
+                }
             }
             catch (SocketException ex) when (ex.SocketErrorCode == SocketError.WouldBlock)
             {
