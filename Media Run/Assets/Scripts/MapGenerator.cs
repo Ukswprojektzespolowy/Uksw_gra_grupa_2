@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
+/// <summary>Generuje początkowe i kolejne losowe segmenty trasy z przypisanych prefabrykatów.</summary>
 public class MapGenerator : MonoBehaviour
 {
     [Header("Road Segments")]
@@ -12,12 +13,14 @@ public class MapGenerator : MonoBehaviour
     [Header("Start placements")]
     public List<Vector3> startPlacements;
 
+/// <summary>Tworzy początkowe segmenty trasy przy starcie komponentu.</summary>
     public void Start()
     {
         //Temporary. should be called later after leaving main menu
         SpawnInitialSegments();
     }
 
+/// <summary>Spawnuje losowe segmenty trasy na pozycjach zdefiniowanych w <see cref="startPlacements"/>.</summary>
     private void SpawnInitialSegments()
     {
         foreach(Vector3 pos in startPlacements)
@@ -33,6 +36,7 @@ public class MapGenerator : MonoBehaviour
         }
     }
 
+/// <summary>Losuje i zwraca poprawny prefabrykat segmentu z <see cref="segmentPrefabs"/>.</summary>
     private GameObject GetRandomSegment()
     {
         if (segmentPrefabs == null || segmentPrefabs.Count == 0)
@@ -51,6 +55,8 @@ public class MapGenerator : MonoBehaviour
 
         return prefab;
     }
+
+/// <summary>Spawnuje losowy segment trasy w punkcie <see cref="spawnPoint"/>.</summary>
     public void spawnSegment()
     {
         GameObject prefab = GetRandomSegment();

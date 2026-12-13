@@ -30,7 +30,9 @@ def read_config(config_path: str = "config", default_port: int = 6769) -> int:
 
 
 class CVModule:
+    """Monolityczny moduł wizyjny oparty na MediaPipe i komunikacji UDP na loopbacku."""
     def __init__(self, port: int) -> None:
+        """Inicjalizuje porty UDP, gniazdo sieciowe, obsługę sygnałów oraz zamknięcie modułu."""
         self.host = "127.0.0.1"
         self.py_listen_port = port
         self.unity_listen_port = port + 1
@@ -54,10 +56,12 @@ class CVModule:
                 pass
 
     def _handle_signal(self, signum: int, frame) -> None:
+        """Zamyka zasoby modułu po otrzymaniu sygnału systemowego i kończy działanie."""
         self.close()
         raise SystemExit(0)
 
     def devEnv(self) -> None:
+        """Uruchamia środowisko testowo-deweloperskie bez pełnego projektu Unity."""
         camera = cv2.VideoCapture(config.CAMERA_INDEX, cv2.CAP_DSHOW)
         try:
             if not camera.isOpened():
@@ -86,9 +90,13 @@ class CVModule:
             cv2.destroyAllWindows()
 
     def loadPositionLibrary(self, filename: Optional[str] = None):
+        """Ustawia lub przełącza aktywny zbiór pozycji na podstawie nazwy pliku."""
         if filename:
             self.current_position_file = filename
         # TODO: actually load the position
+
+    def checkMediaPipePos(self) -> str:
+        """Zwraca etykietę pozycji rozpoznanej na podstawie danych z MediaPipe."""
 
     def checkMediaPipePos(self, frame=None):
         if frame is None:
@@ -134,6 +142,7 @@ class CVModule:
         return 3
 
     def poll_unity_commands(self) -> None:
+        """Odbiera z gniazda UDP polecenia z Unity i aktualizuje aktywny zbiór pozycji."""
         while True:
             try:
                 data, _ = self.sock.recvfrom(4096)
@@ -149,11 +158,14 @@ class CVModule:
             if filename:
                 self.loadPositionLibrary(filename)
 
-    def send_pose_result(self, result) -> None:
+
+    def send_pose_result(self, result: str) -> None:
+        """Wysyła aktualnie wykrytą pozycję do Unity na port nasłuchu gry."""
         payload = str(result).encode("utf-8")
         self.sock.sendto(payload, (self.host, self.unity_listen_port))
 
     def close(self) -> None:
+        """Zamyka gniazdo UDP i zwalnia zasoby modułu."""
         if self._closed:
             return
         self._closed = True
@@ -168,6 +180,7 @@ class CVModule:
             pass
 
     def run(self) -> int:
+        """Uruchamia główną pętlę odbioru komend, detekcji pozycji i wysyłania wyników."""
         self.loadPositionLibrary()
         camera = cv2.VideoCapture(config.CAMERA_INDEX, cv2.CAP_DSHOW)
         try:

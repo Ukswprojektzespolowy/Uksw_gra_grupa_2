@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Steruje ruchem postaci, trybem wejścia oraz reakcjami na triggery i przeszkody.</summary>
 public class PlayerScript : MonoBehaviour
 {
+/// <summary>Określa dostępne akcje logiczne gracza.</summary>
 public enum PlayerAction
     {
         Idle,
         Jump
     }
 
+/// <summary>Definiuje powiązanie akcji gracza z klawiszem w trybie klawiaturowym.</summary>
     [Serializable]
     public struct ActionKeyBinding
     {
@@ -43,6 +46,7 @@ public enum PlayerAction
     private float _startHeight;
     private float nextAllowedJumpTime = 0f;
 
+/// <summary>Inicjalizuje komponenty, wysokość startową oraz referencje do <see cref="PoseClient"/> i <see cref="MapGenerator"/>.</summary>
     private void Start()
     {
         _rb = GetComponent<Rigidbody>();
@@ -59,6 +63,7 @@ public enum PlayerAction
         }
     }
 
+/// <summary>Ogranicza pozycję Y do wysokości startowej i zeruje prędkość opadania przy ziemi.</summary>
     private void ClampToStartHeight()
     {
         if (transform.position.y < _startHeight)
@@ -76,6 +81,7 @@ public enum PlayerAction
         }
     }
 
+/// <summary>Aktualizuje wysokość postaci, pobiera wejście i wykonuje wybraną akcję.</summary>
     private void Update()
     {
         ClampToStartHeight();
@@ -83,6 +89,7 @@ public enum PlayerAction
         ExecuteAction(action);
     }
 
+/// <summary>Zwraca akcję odpowiadającą wciśniętemu klawiszowi z listy <see cref="keyBindings"/>.</summary>
     private PlayerAction ReadKeyboardAction()
     {
         foreach (ActionKeyBinding binding in keyBindings)
@@ -99,6 +106,7 @@ public enum PlayerAction
         return PlayerAction.Idle;
     }
 
+/// <summary>Odczytuje aktualną pozycję z <see cref="PoseClient"/> i mapuje ją na <see cref="PlayerAction"/>.</summary>
     private PlayerAction ReadPoseAction()
     {
         if (poseClient == null)
@@ -115,6 +123,7 @@ public enum PlayerAction
         return PlayerAction.Idle;
     }
 
+/// <summary>Wykonuje akcję wskazaną przez <see cref="PlayerAction"/>.</summary>
     private void ExecuteAction(PlayerAction action)
     {
         switch (action)
@@ -129,6 +138,7 @@ public enum PlayerAction
         }
     }
 
+/// <summary>Wykonuje skok impulsem fizycznym po spełnieniu warunków czasu odnowienia i wysokości.</summary>
     private void Jump()
     {
         if (Time.time < nextAllowedJumpTime)
@@ -156,7 +166,7 @@ public enum PlayerAction
         }
     }
 
-
+/// <summary>Obsługuje wejście w trigger sekcji (<c>SectionTrigger</c>) lub kolizję z przeszkodą (<c>obstacle</c>).</summary>
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("SectionTrigger"))
@@ -169,11 +179,13 @@ public enum PlayerAction
         }
     }
 
+/// <summary>Wywołuje generowanie kolejnego segmentu trasy w <see cref="MapGenerator"/>.</summary>
     protected virtual void OnSectionTriggerHit()
     {
         mapGenerator.spawnSegment();
     }
 
+/// <summary>Obsługuje zderzenie z obiektem o tagu <c>obstacle</c>.</summary>
     protected virtual void OnObstacleHit(GameObject obstacle)
     {
         Renderer rend = GetComponentInChildren<Renderer>();

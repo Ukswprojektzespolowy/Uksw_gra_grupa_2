@@ -17,6 +17,18 @@
         "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
         "problemMatcher": []
       },
+{
+  "label": "Build Docs",
+  "type": "process",
+  "command": "${workspaceFolder:MediaPipe Python}/.venv/Scripts/python.exe",
+  "args": [
+    "${workspaceFolder:MediaPipe Python}/build_docs.py",
+    "${workspaceFolder:MediaPipe Python}/cv_module.py",
+    "${workspaceFolder:Unity}"
+  ],
+  "options": { "cwd": "${workspaceFolder:MediaPipe Python}" },
+  "problemMatcher": []
+}
       {
         "label": "Install deps",
         "type": "process",
