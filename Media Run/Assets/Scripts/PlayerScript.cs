@@ -114,7 +114,8 @@ public enum PlayerAction
 
         _activePose = poseClient.latestPosition;
 
-        if (string.Equals(_activePose, "jump", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(_activePose, "jump", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(_activePose, "podskok", StringComparison.OrdinalIgnoreCase))
         {
             return PlayerAction.Jump;
         }

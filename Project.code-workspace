@@ -46,6 +46,7 @@
           "--noconfirm", "--onefile",
           "--name", "CVModule",
           "--collect-all", "mediapipe",
+          "--add-data", "pose_landmarker_full.task;.",
           "--distpath", "${workspaceFolder:Unity}/Assets/MediaPipe",
           "cv_module.py"
         ],
