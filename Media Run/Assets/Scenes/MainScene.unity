@@ -290,7 +290,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77d38a1ea50b7ae4ba4270f406ad0d2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScript
-  usePoseInput: 1
+  usePoseInput: 0
   keyBindings:
   - action: 4
     key: 32
@@ -307,6 +307,7 @@ MonoBehaviour:
   jumpForce: 7
   groundEpsilon: 0.02
   jumpCooldown: 0.1
+  duckDuration: 1.5
 --- !u!54 &1715985932
 Rigidbody:
   m_ObjectHideFlags: 0
