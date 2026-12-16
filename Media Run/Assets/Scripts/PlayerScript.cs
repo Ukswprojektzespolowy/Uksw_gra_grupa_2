@@ -43,12 +43,22 @@ public enum PlayerAction
     public float groundEpsilon = 0.02f;
     [Tooltip("Minimum seconds between jumps when pose input stays 'jump'")]
     public float jumpCooldown = 0.1f;
+    [Tooltip("Czas trwania efektu uchylenie w sekundach")]
+    public float duckDuration = 1.0f;
 
     private string _activePose = "none";
     private Rigidbody _rb;
 
     private float _startHeight;
     private float nextAllowedJumpTime = 0f;
+
+    // Aktywne efekty wraz z czasem ich wygaśnięcia (Time.time)
+    private readonly Dictionary<PlayerEffectType, float> _activeEffectTimers = new Dictionary<PlayerEffectType, float>();
+    private readonly HashSet<PlayerEffectType> _activeEffectKeysCache = new HashSet<PlayerEffectType>();
+    private readonly List<PlayerEffectType> _expiredEffectsBuffer = new List<PlayerEffectType>();
+
+    /// <summary>Czy efekt <see cref="PlayerEffectType.Ducking"/> jest obecnie aktywny.</summary>
+    public bool IsDucking => HasEffect(PlayerEffectType.Ducking);
 
 /// <summary>Inicjalizuje komponenty, wysokość startową oraz referencje do <see cref="PoseClient"/> i <see cref="MapGenerator"/>.</summary>
     private void Start()
@@ -85,9 +95,62 @@ public enum PlayerAction
         }
     }
 
+/// <summary>Aktualizuje aktywne efekty czasowe gracza i usuwa wygasłe.</summary>
+    private void UpdateEffects()
+    {
+        if (_activeEffectTimers.Count == 0)
+        {
+            return;
+        }
+
+        _expiredEffectsBuffer.Clear();
+        float now = Time.time;
+
+        foreach (KeyValuePair<PlayerEffectType, float> entry in _activeEffectTimers)
+        {
+            if (now >= entry.Value)
+            {
+                _expiredEffectsBuffer.Add(entry.Key);
+            }
+        }
+
+        for (int i = 0; i < _expiredEffectsBuffer.Count; i++)
+        {
+            _activeEffectTimers.Remove(_expiredEffectsBuffer[i]);
+        }
+    }
+
+    /// <summary>Nakłada lub odświeża efekt na określony czas (nie nadpisuje innych aktywnych efektów ani pozycji).</summary>
+    public void ApplyEffect(PlayerEffectType effect, float duration)
+    {
+        if (duration <= 0f)
+            return;
+
+        float expirationTime = Time.time + duration;
+        if (_activeEffectTimers.TryGetValue(effect, out float existingExpiration))
+        {
+            // Odśwież czas trwania efektu, jeśli nowy koniec jest późniejszy
+            if (expirationTime > existingExpiration)
+            {
+                _activeEffectTimers[effect] = expirationTime;
+            }
+        }
+        else
+        {
+            _activeEffectTimers[effect] = expirationTime;
+        }
+    }
+
+    /// <summary>Sprawdza, czy podany efekt jest aktualnie aktywny.</summary>
+    public bool HasEffect(PlayerEffectType effect)
+    {
+        return _activeEffectTimers.TryGetValue(effect, out float expirationTime) && Time.time < expirationTime;
+    }
+
 /// <summary>Aktualizuje wysokość postaci, pobiera wejście i wykonuje wybraną akcję.</summary>
     private void Update()
     {
+        UpdateEffects();
         ClampToStartHeight();
         PlayerAction action = usePoseInput ? ReadPoseAction() : ReadKeyboardAction();
         ExecuteAction(action);
@@ -153,6 +216,9 @@ public enum PlayerAction
                 break;
             case PlayerAction.ChangeLane3:
                 ChangeLane(3);
+                break;
+            case PlayerAction.Duck:
+                ApplyEffect(PlayerEffectType.Ducking, duckDuration);
                 break;
             case PlayerAction.Idle:
             default:
@@ -222,14 +288,38 @@ public enum PlayerAction
         mapGenerator.spawnSegment();
     }
 
-/// <summary>Obsługuje zderzenie z obiektem o tagu <c>obstacle</c>.</summary>
+/// <summary>Obsługuje zderzenie z obiektem o tagu <c>obstacle</c> z uwzględnieniem aktywnych efektów gracza.</summary>
     protected virtual void OnObstacleHit(GameObject obstacle)
     {
+        Obstacle obstacleComponent = obstacle.GetComponent<Obstacle>();
+        if (obstacleComponent == null)
+        {
+            obstacleComponent = obstacle.GetComponentInParent<Obstacle>();
+        }
+
+        _activeEffectKeysCache.Clear();
+        foreach (KeyValuePair<PlayerEffectType, float> entry in _activeEffectTimers)
+        {
+            if (Time.time < entry.Value)
+            {
+                _activeEffectKeysCache.Add(entry.Key);
+            }
+        }
+
+        bool defeatNegated = obstacleComponent != null && obstacleComponent.data != null && obstacleComponent.data.IsDefeatNegated(_activeEffectKeysCache);
+
+        if (defeatNegated)
+        {
+            return;
+        }
+
         Renderer rend = GetComponentInChildren<Renderer>();
         if (rend != null)
         {
             rend.material.color = Color.red;
         }
-        //TODO: add obstacle collision handling. Read damage from GameObject's data (scriptable object)
+
+        Debug.Log("Collision detected");
+        // TODO: wywołać logikę przegranej (np. GameManager.GameOver())
     }
 }
