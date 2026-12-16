@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7d982f9cc23db543af689c6893e9979, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SampleScript
+  logPositions: 1
   defaultPort: 6769
 --- !u!4 &491749909
 Transform:
@@ -289,10 +290,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77d38a1ea50b7ae4ba4270f406ad0d2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScript
-  usePoseInput: 0
+  usePoseInput: 1
   keyBindings:
-  - action: 1
+  - action: 4
     key: 32
+  - action: 1
+    key: 275
+  - action: 2
+    key: 273
+  - action: 3
+    key: 276
+  - action: 5
+    key: 274
   poseClient: {fileID: 491749908}
   mapGenerator: {fileID: 2044557907}
   jumpForce: 7

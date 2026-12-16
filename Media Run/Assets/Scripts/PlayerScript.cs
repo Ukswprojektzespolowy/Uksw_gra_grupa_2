@@ -9,7 +9,11 @@ public class PlayerScript : MonoBehaviour
 public enum PlayerAction
     {
         Idle,
-        Jump
+        ChangeLane1,
+        ChangeLane2,
+        ChangeLane3,
+        Jump,
+        Duck
     }
 
 /// <summary>Definiuje powiązanie akcji gracza z klawiszem w trybie klawiaturowym.</summary>
@@ -114,10 +118,20 @@ public enum PlayerAction
 
         _activePose = poseClient.latestPosition;
 
-        if (string.Equals(_activePose, "jump", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(_activePose, "podskok", StringComparison.OrdinalIgnoreCase))
+        //Case sensitive for simplicity and use with switch statement
+        switch(_activePose)
         {
-            return PlayerAction.Jump;
+            case "1":
+                return PlayerAction.ChangeLane3;
+            case "2":
+                return PlayerAction.ChangeLane2;
+            case "3":
+                return PlayerAction.ChangeLane1;
+            case "podskok":
+                return PlayerAction.Jump;
+            case "uchylenie":
+                return PlayerAction.Duck;
+
         }
 
         return PlayerAction.Idle;
@@ -131,11 +145,34 @@ public enum PlayerAction
             case PlayerAction.Jump:
                 Jump();
                 break;
-
+            case PlayerAction.ChangeLane1:
+                ChangeLane(1);
+                break;
+            case PlayerAction.ChangeLane2:
+                ChangeLane(2);
+                break;
+            case PlayerAction.ChangeLane3:
+                ChangeLane(3);
+                break;
             case PlayerAction.Idle:
             default:
                 break;
         }
+    }
+
+/// <summary>Zmienia linie rozgrywki</summary>
+    private void ChangeLane(int newLane)
+    {
+        float targetX = newLane switch
+    {
+        1 => -3f,
+        2 => 0f,
+        3 => 3f,
+        _ => transform.position.x
+    };
+
+    Vector3 pos = transform.position;
+    transform.position = new Vector3(targetX, pos.y, pos.z);
     }
 
 /// <summary>Wykonuje skok impulsem fizycznym po spełnieniu warunków czasu odnowienia i wysokości.</summary>
