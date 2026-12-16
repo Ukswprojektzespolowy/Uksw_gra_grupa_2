@@ -131,6 +131,9 @@ class CVModule:
         shoulders_y = (points[11].y + points[12].y) / 2
         knees_y = (points[25].y + points[26].y) / 2
 
+        if points[25].visibility > 0.5 and points[26].visibility > 0.5:
+            if knees_y < config.JUMP_BORDER:
+                return "podskok"
         if all(points[i].visibility > 0.5 for i in (11, 12, 25, 26)):
             if knees_y - hips_y < (hips_y - shoulders_y) * config.DUCK_BORDER:
                 return "uchylenie"
